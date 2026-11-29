@@ -1,6 +1,6 @@
 # Corner Shop
 
-[![OpenReward Environment](https://img.shields.io/badge/%E2%AD%90%20OpenReward-Environment-f7e6cc)](https://openreward.ai/kayam/corner-shop)
+Packaged for [OpenReward](https://openreward.ai); the public listing is pending.
 
 ## Description
 
