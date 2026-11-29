@@ -79,6 +79,36 @@ class PublicEnvironmentTests(unittest.TestCase):
         self.assertEqual(whole.log, env.log)
         self.assertEqual(next(s["price"] for s in whole.observe()["skus"] if s["id"] == "A"), 4.99)
 
+    def test_replay_log_rejects_a_missing_final_step(self):
+        env = GoingConcernEnv()
+        env.reset(firm=1, weeks=3)
+        for _ in range(3):
+            env.step({})
+        self.assertEqual(env.log["final"]["week"], 3)
+        env.log["steps"].pop()
+        with self.assertRaisesRegex(ValueError, "replayed week 2.*saved final week 3"):
+            GoingConcernEnv.replay_log(env.log)
+
+    def test_replay_log_accepts_a_partial_log(self):
+        env = GoingConcernEnv()
+        env.reset(firm=1, weeks=3)
+        env.step({})
+        env.step({})
+        self.assertNotIn("final", env.log)
+        replay = GoingConcernEnv.replay_log(env.log)
+        self.assertEqual(replay.sim.week, 2)
+        self.assertFalse(replay.done)
+        self.assertEqual(replay.log, env.log)
+
+    def test_replay_log_accepts_early_bankruptcy(self):
+        env = GoingConcernEnv()
+        env.reset(firm=16)
+        while not env.done:
+            env.step({})
+        self.assertTrue(env.log["final"]["bankrupt"])
+        self.assertLess(env.log["final"]["week"], env.log["config"]["weeks"])
+        self.assertEqual(GoingConcernEnv.replay_log(env.log).log, env.log)
+
     def test_replay_log_rejects_an_unrecorded_failed_week(self):
         for completed in (0, 1):
             with self.subTest(completed=completed), TemporaryDirectory() as tmp:
