@@ -87,7 +87,10 @@ class GoingConcernEnv:
 
     @classmethod
     def replay_log(cls, log: dict) -> GoingConcernEnv:
-        """Replay successfully recorded weeks only. Reject a log with an unrecorded failed week."""
+        """Replay recorded weeks only and check the saved final week when present.
+
+        Raise ValueError if an engine exception left a week unrecorded.
+        """
         if log.get("violation") is not None:
             raise ValueError("Cannot replay the whole log. An engine exception left a week "
                              f"unrecorded: {log['violation']}")
@@ -97,6 +100,10 @@ class GoingConcernEnv:
             replay.replay_step(week)
             if replay.violation is not None:
                 raise RuntimeError(f"Engine exception during replay: {replay.violation}")
+        final = log.get("final")
+        if final is not None and replay.sim.week != final["week"]:
+            raise ValueError(f"Cannot replay the whole log (replayed week {replay.sim.week}, "
+                             f"saved final week {final['week']}).")
         return replay
 
     def _step(self, act: dict, recorded_errors: list[str] | None = None) -> tuple[dict, bool, dict]:
