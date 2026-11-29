@@ -29,7 +29,8 @@ The `train` and `test` splits both list the same 100 firms (`{"id": "firm01", "f
 
 | Field | Type | Default | Description |
 | ----- | ---- | ------- | ----------- |
-| `firm` | int | (required) | Which firm, 1..100 |
+| `firm` | int | required unless a seed is supplied | Explicit firm ID, 1..100, takes precedence over `seed` |
+| `seed` | int | unset | Select firm `seed % 100 + 1` |
 | `reward` | str | `"going_concern"` | `going_concern`, `cash` or `equity` |
 | `gc_rollouts` | int | 16 | Continuation rollouts per score |
 | `gc_weeks` | int | 13 | Weeks each continuation runs |

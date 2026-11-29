@@ -17,6 +17,7 @@ from pathlib import Path
 from .actions import parse_action
 from .config import FirmConfig
 from .engine import Sim
+from .firms import firm_from_seed
 from .ledger import InvariantViolation
 from .observe import d, observe, render_text
 from .version import ENGINE_VERSION
@@ -43,12 +44,15 @@ class GoingConcernEnv:
         self.log: dict = {}
         self.violation: str | None = None
 
-    def reset(self, seed: int = 0, tier: int = 1, config: FirmConfig | None = None, weeks: int | None = None) -> dict:
-        """Use the supplied config, or select public firm (seed % 100) + 1 at tier 1."""
+    def reset(self, seed: int | None = None, tier: int = 1, config: FirmConfig | None = None,
+              weeks: int | None = None, *, firm: int | None = None) -> dict:
+        """Use the supplied config, then an explicit firm, then the seed. Default to firm 1."""
         if config is None:
             if tier != 1:
                 raise ValueError("The public firms are tier 1. Pass config= for a custom firm.")
-            config = load_firm(seed % 100 + 1)
+            if firm is None:
+                firm = 1 if seed is None else firm_from_seed(seed)
+            config = load_firm(firm)
         if weeks is not None:
             if type(weeks) is not int or weeks < 1:
                 raise ValueError("weeks must be a positive integer")

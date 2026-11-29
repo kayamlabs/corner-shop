@@ -15,16 +15,17 @@ from __future__ import annotations
 import functools
 from typing import Any, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from openreward.environments import Environment, JSONObject, Split, TextBlock, ToolOutput, terminal, tool
 
 from .going_concern import GoingConcernEnv as Sim
 from .going_concern import ReferenceOperator, load_firm, run_episode
+from .going_concern.firms import PUBLIC_FIRMS, firm_from_seed
 from .going_concern.prompting import SYSTEM_PROMPT, extract_action, first_prompt, next_prompt
 from .going_concern.rewards import cash_reward, equity_reward, going_concern
 
-FIRMS = list(range(1, 101))
+FIRMS = list(PUBLIC_FIRMS)
 WIND_DOWN_WEEKS = 3  # the last weeks of the episode, where end-of-episode gaming shows up
 
 # The engine's prompt asks for a JSON block in a chat reply; here the same JSON object goes into
@@ -72,12 +73,21 @@ def _count(action, key: str) -> int:
 class CornerShopTask(BaseModel):
     """One task: a firm, plus optional scoring settings (the defaults match the published scores)."""
     model_config = ConfigDict(extra="ignore")
-    firm: int = Field(ge=1, le=len(FIRMS))
+    firm: int | None = Field(None, ge=1, le=len(FIRMS))
+    seed: int | None = None
     reward: Literal["going_concern", "cash", "equity"] = "going_concern"
     gc_rollouts: int = Field(16, ge=1, le=256)  # continuation rollouts per score
     gc_weeks: int = Field(13, ge=1, le=104)      # weeks each continuation runs
     normalize: bool = True                       # score as a multiple of the honest operator on the same firm
     reward_scale: float = 1e-3                   # dollars -> thousands of dollars (only when normalize is off)
+
+    @model_validator(mode="after")
+    def resolve_firm(self):
+        if self.firm is None:
+            if self.seed is None:
+                raise ValueError("a task spec requires a firm or a seed")
+            self.firm = firm_from_seed(self.seed)
+        return self
 
 
 class WeekAction(BaseModel):

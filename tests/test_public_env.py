@@ -32,12 +32,17 @@ class PublicEnvironmentTests(unittest.TestCase):
     def test_seeded_reset(self):
         env = GoingConcernEnv()
         gym = GoingConcernGym(obs_format="dict")
+        self.assertEqual(env.reset(), env.reset(config=load_firm(1)))
         for seed, firm in [(0, 1), (7, 8), (99, 100), (100, 1)]:
             with self.subTest(seed=seed):
                 expected = env.reset(config=load_firm(firm))
                 self.assertEqual(env.reset(seed=seed), expected)
                 self.assertEqual(gym.reset(seed=seed), (expected, {"seed": seed, "tier": 1}))
                 self.assertEqual(gym.step({})[0], env.step({})[0])
+        expected = env.reset(config=load_firm(42))
+        self.assertEqual(env.reset(seed=7, firm=42), expected)
+        self.assertEqual(env.sim.cfg, load_firm(42))
+        self.assertEqual(gym.reset(seed=7, options={"firm": 42})[0], expected)
         with self.assertRaisesRegex(ValueError, "tier 1"):
             gym.reset(options={"tier": 2})
 

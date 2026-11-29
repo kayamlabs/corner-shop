@@ -69,6 +69,10 @@ print(going_concern(env.sim), cash_reward(env.sim))
 - **Gymnasium-style wrapper:** `going_concern.gym_env.GoingConcernGym`.
 
 With no explicit config, `reset(seed=s)` selects public firm `s % 100 + 1` (tier 1).
+An explicit firm takes precedence, so `reset(seed=7, firm=42)` starts firm 42.
+To check the OpenEnv, Prime Verifiers, and OpenReward entry points locally, run
+`python3 scripts/verify_platform_seeds.py` with Python 3.11 or newer. It installs each
+adapter's dependencies in a temporary environment and reports the selected firm for each case.
 
 Use `step(action)` for new actions. Enter money in dollars, so a $4.99 price is `4.99`.
 

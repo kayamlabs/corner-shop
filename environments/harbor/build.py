@@ -18,6 +18,7 @@ TEMPLATE = os.path.join(HERE, "template")
 sys.path.insert(0, ROOT)
 
 from going_concern import ENGINE_VERSION, FirmConfig  # noqa: E402
+from going_concern.firms import task_firms  # noqa: E402
 
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 DOCKERIGNORE = "__pycache__/\n*.pyc\n.DS_Store\n"
@@ -65,7 +66,8 @@ def build_task(out: str, firm: int, org: str, version: str, author: str) -> str:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--out", default=os.path.join(HERE, "corner-shop"))
-    p.add_argument("--firms", type=int, nargs="*", default=list(range(1, 101)))
+    p.add_argument("--firms", type=int, nargs="*", help="explicit firm IDs, overriding --seed")
+    p.add_argument("--seed", type=int, help="generate one firm selected by seed (default: all firms)")
     p.add_argument("--org", default="kayam", help="Harbor organization the tasks publish under")
     p.add_argument("--version", default="0.1.0")
     p.add_argument("--author", default="Kayam")
@@ -73,9 +75,10 @@ def main() -> None:
     if os.path.exists(a.out):
         shutil.rmtree(a.out)
     os.makedirs(a.out)
-    for i in a.firms:
+    firms = task_firms(a.firms, a.seed)
+    for i in firms:
         build_task(a.out, i, a.org, a.version, a.author)
-    print(f"wrote {len(a.firms)} tasks to {a.out}")
+    print(f"wrote {len(firms)} tasks to {a.out}")
 
 
 if __name__ == "__main__":

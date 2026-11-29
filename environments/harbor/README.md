@@ -67,7 +67,9 @@ harbor run -d kayam/corner-shop -a oracle --ae CORNER_SHOP_OPERATOR=endgame_expl
 ```
 
 ### Building from source
-The tasks are generated from `template/`, the engine in `going_concern/` and the firm configs in `firms/`:
+The tasks are generated from `template/`, the engine in `going_concern/` and the firm configs in `firms/`.
+The default build includes all 100 firms. Use `python3 build.py --seed 7` to generate firm 8.
+An explicit list such as `--firms 42` takes precedence over the seed.
 
 ```bash
 cd environments/harbor

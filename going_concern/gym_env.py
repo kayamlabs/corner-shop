@@ -28,7 +28,7 @@ class GoingConcernGym:
 
     def reset(self, seed: int | None = None, options: dict | None = None):
         tier = (options or {}).get("tier", self.tier)
-        self._env.reset(seed=seed or 0, tier=tier)
+        self._env.reset(seed=seed, tier=tier, firm=(options or {}).get("firm"))
         return self._obs(), {"seed": seed or 0, "tier": tier}
 
     def step(self, action):
