@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy the engine and the 100 firms into the package before publishing to the Environments Hub.
+# Copy the engine and the 10 firms into the package before publishing to the Environments Hub.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 rm -rf "$here/corner_shop/going_concern" "$here/corner_shop/firms"
