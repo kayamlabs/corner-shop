@@ -6,7 +6,7 @@
         obs, done, info = env.step(action)   # action: dict or JSON string
     env.log                                  # full episode log (replayable, viewer input)
 
-Replay an episode with its recorded config and replay_step() on each logged step."""
+Replay the successfully recorded weeks with GoingConcernEnv.replay_log(env.log)."""
 from __future__ import annotations
 
 import json
@@ -80,10 +80,24 @@ class GoingConcernEnv:
         return self._step(parse_action(action))
 
     def replay_step(self, step: dict) -> tuple[dict, bool, dict]:
-        """Replay one recorded week. Logged actions are already parsed and use integer cents."""
+        """Replay one successfully recorded week, using its parsed action in integer cents."""
         if self.done:
             raise RuntimeError("call reset() first")
         return self._step(deepcopy(step["action"]), recorded_errors=step["errors"])
+
+    @classmethod
+    def replay_log(cls, log: dict) -> GoingConcernEnv:
+        """Replay successfully recorded weeks only. Reject a log with an unrecorded failed week."""
+        if log.get("violation") is not None:
+            raise ValueError("Cannot replay the whole log. An engine exception left a week "
+                             f"unrecorded: {log['violation']}")
+        replay = cls()
+        replay.reset(config=FirmConfig.from_dict(log["config"]))
+        for week in log["steps"]:
+            replay.replay_step(week)
+            if replay.violation is not None:
+                raise RuntimeError(f"Engine exception during replay: {replay.violation}")
+        return replay
 
     def _step(self, act: dict, recorded_errors: list[str] | None = None) -> tuple[dict, bool, dict]:
         try:

@@ -5,6 +5,7 @@ import unittest
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from going_concern import FirmConfig, GoingConcernEnv, RandomAgent, load_firm, run_episode
@@ -74,6 +75,26 @@ class PublicEnvironmentTests(unittest.TestCase):
         replay.reset(config=FirmConfig.from_dict(saved["config"]))
         self.assertEqual([replay.replay_step(step) for step in saved["steps"]], expected)
         self.assertEqual(replay.log, env.log)
+        whole = GoingConcernEnv.replay_log(saved)
+        self.assertEqual(whole.log, env.log)
+        self.assertEqual(next(s["price"] for s in whole.observe()["skus"] if s["id"] == "A"), 4.99)
+
+    def test_replay_log_rejects_an_unrecorded_failed_week(self):
+        for completed in (0, 1):
+            with self.subTest(completed=completed), TemporaryDirectory() as tmp:
+                env = GoingConcernEnv()
+                env.reset(firm=1)
+                for _ in range(completed):
+                    env.step({})
+                with patch.object(env.sim, "step", side_effect=RuntimeError("cash ledger mismatch")):
+                    _, done, _ = env.step({})
+                self.assertTrue(done)
+                path = Path(tmp) / "episode.json"
+                env.save_log(path)
+                saved = json.loads(path.read_text())
+                self.assertEqual(len(saved["steps"]), completed)
+                with self.assertRaisesRegex(ValueError, "unrecorded: RuntimeError: cash ledger mismatch"):
+                    GoingConcernEnv.replay_log(saved)
 
     def test_reusing_random_agent_repeats_episode(self):
         agent = RandomAgent(seed=0)

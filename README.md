@@ -76,18 +76,17 @@ adapter's dependencies in a temporary environment and reports the selected firm 
 
 Use `step(action)` for new actions. Enter money in dollars, so a $4.99 price is `4.99`.
 
-Replay covers only successfully recorded weeks. Reset with the saved config, then pass each
-whole week from `env.log["steps"]` to `replay_step(week)` in order. Saved weeks already use
-cents, so the recorded price of `499` replays as $4.99.
+Replay covers only successfully recorded weeks. For a whole log, `replay_log` restores its
+saved config and replays the weeks in order. If an engine exception left a week unrecorded,
+it raises `ValueError` with the original error.
 
 ```python
-from going_concern import FirmConfig
-
-replay = GoingConcernEnv()
-replay.reset(config=FirmConfig.from_dict(env.log["config"]))
-for week in env.log["steps"]:
-    replay.replay_step(week)
+replay = GoingConcernEnv.replay_log(env.log)
 ```
+
+For individual weeks, reset with the saved config and pass each whole entry from
+`env.log["steps"]` to `replay_step(week)`. Money in a saved week is already in cents,
+so a recorded price of `499` replays as $4.99.
 
 ## Trust checks included
 - **Books reconciled three ways after every week:** operational state, a double-entry ledger and a money-flow log.
