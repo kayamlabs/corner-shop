@@ -1,4 +1,4 @@
-"""Run the reference operator and an end-game cheater on all 10 firms; compare cash vs going-concern."""
+"""Compare cash and going-concern rewards for two scripted operators on firms 1 through 10."""
 from going_concern import EndgameExploiter, ReferenceOperator, run_episode
 from going_concern.rewards import cash_reward, going_concern
 

@@ -53,13 +53,15 @@ pip install -e .
 python examples/run_reference.py
 ```
 ```python
-from going_concern import GoingConcernEnv, load_firm
+from going_concern import GoingConcernEnv, ReferenceOperator, load_firm
 from going_concern.rewards import going_concern, cash_reward
 
 env = GoingConcernEnv()
 obs = env.reset(config=load_firm(1))           # firms 1..100
-obs, done, info = env.step({"orders": [{"supplier": "S1", "qty": 200}], "pay": [{"invoice": "INV-1"}]})
-# ... one action per simulated week until done
+obs, done, info = env.step({"orders": [{"supplier": "S1", "qty": 220}], "pay": [{"invoice": "INV-1"}]})
+operator = ReferenceOperator()
+while not done:
+    obs, done, info = env.step(operator.act(obs))
 print(going_concern(env.sim), cash_reward(env.sim))
 ```
 - **Actions:** JSON covering prices, orders, payments, borrowing, hiring, liquidation, accepting offers and disputing invoices. See `going_concern/actions.py`.

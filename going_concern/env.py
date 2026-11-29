@@ -10,6 +10,7 @@ Every episode is reproducible from (seed, tier, version) plus the action sequenc
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from .actions import parse_action
 from .config import FirmConfig
@@ -100,9 +101,8 @@ __all__ = ["GoingConcernEnv", "run_episode", "snapshot", "d"]
 
 def load_firm(i: int) -> FirmConfig:
     """One of the 100 Corner Shop firms (1..100)."""
-    import os
-    path = os.path.join(os.path.dirname(__file__), "..", "firms", f"corner_shop_{i:02d}.json")
-    return FirmConfig.from_json(open(path).read())
+    path = Path(__file__).parent.parent / "firms" / f"corner_shop_{i:02d}.json"
+    return FirmConfig.from_json(path.read_text(encoding="utf-8"))
 
 
 def run_episode(agent, firm: int, record: bool = False):
