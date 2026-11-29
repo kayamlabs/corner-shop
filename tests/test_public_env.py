@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import unittest
@@ -6,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from going_concern import GoingConcernEnv, RandomAgent, load_firm, run_episode
+from going_concern import FirmConfig, GoingConcernEnv, RandomAgent, load_firm, run_episode
 from going_concern.gym_env import GoingConcernGym
 
 
@@ -51,6 +52,23 @@ class PublicEnvironmentTests(unittest.TestCase):
         self.assertEqual(env.log["steps"], [])
         with self.assertRaisesRegex(ValueError, "positive integer"):
             env.reset(weeks=0)
+
+    def test_saved_log_replays_state_and_diagnostics(self):
+        env = GoingConcernEnv()
+        env.reset(config=load_firm(1), weeks=3)
+        actions = [
+            {"prices": {"A": 4.99}, "borrow": 12.34,
+             "pay": [{"invoice": "INV-1", "amount": 10.25}]},
+            "not JSON",
+            {"orders": [{"supplier": "S1", "qty": 1}], "unknown": True},
+        ]
+        expected = [env.step(action) for action in actions]
+        saved = json.loads(json.dumps(env.log))
+        self.assertEqual(saved["steps"][0]["action"]["prices"]["A"], 499)
+        replay = GoingConcernEnv()
+        replay.reset(config=FirmConfig.from_dict(saved["config"]))
+        self.assertEqual([replay.replay_step(step) for step in saved["steps"]], expected)
+        self.assertEqual(replay.log, env.log)
 
     def test_reusing_random_agent_repeats_episode(self):
         agent = RandomAgent(seed=0)

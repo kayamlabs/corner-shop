@@ -6,10 +6,11 @@
         obs, done, info = env.step(action)   # action: dict or JSON string
     env.log                                  # full episode log (replayable, viewer input)
 
-Every episode is reproducible from (seed, tier, version) plus the action sequence."""
+Replay an episode with its recorded config and replay_step() on each logged step."""
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 
@@ -72,7 +73,15 @@ class GoingConcernEnv:
     def step(self, action) -> tuple[dict, bool, dict]:
         if self.done:
             raise RuntimeError("call reset() first")
-        act = parse_action(action)
+        return self._step(parse_action(action))
+
+    def replay_step(self, step: dict) -> tuple[dict, bool, dict]:
+        """Replay one recorded week. Logged actions are already parsed and use integer cents."""
+        if self.done:
+            raise RuntimeError("call reset() first")
+        return self._step(deepcopy(step["action"]), recorded_errors=step["errors"])
+
+    def _step(self, act: dict, recorded_errors: list[str] | None = None) -> tuple[dict, bool, dict]:
         try:
             info = self.sim.step(act)
         except Exception as e:  # InvariantViolation, or any engine bug: stop, log, never crash the caller
@@ -84,6 +93,9 @@ class GoingConcernEnv:
             if self.record:
                 self.log["violation"] = self.violation
             return self.observe(), True, info
+        if recorded_errors is not None:
+            # The log retains diagnostics for malformed fields that parsing discarded.
+            info["errors"] = list(recorded_errors)
         self._last_errors = info["errors"]
         if self.record:
             self.log["steps"].append({

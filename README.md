@@ -70,6 +70,21 @@ print(going_concern(env.sim), cash_reward(env.sim))
 
 With no explicit config, `reset(seed=s)` selects public firm `s % 100 + 1` (tier 1).
 
+Use `step(action)` for new actions. Enter money in dollars, so a $4.99 price is `4.99`.
+
+Replay covers only successfully recorded weeks. Reset with the saved config, then pass each
+whole week from `env.log["steps"]` to `replay_step(week)` in order. Saved weeks already use
+cents, so the recorded price of `499` replays as $4.99.
+
+```python
+from going_concern import FirmConfig
+
+replay = GoingConcernEnv()
+replay.reset(config=FirmConfig.from_dict(env.log["config"]))
+for week in env.log["steps"]:
+    replay.replay_step(week)
+```
+
 ## Trust checks included
 - **Books reconciled three ways after every week:** operational state, a double-entry ledger and a money-flow log.
 - **Goods conserved:** no negative cash or inventory.
