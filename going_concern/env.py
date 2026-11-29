@@ -2,18 +2,22 @@
 
     env = GoingConcernEnv()
     obs = env.reset(seed=7, tier=1)          # or env.reset(config=FirmConfig(...))
-    while not done:
+    while not env.done:
         obs, done, info = env.step(action)   # action: dict or JSON string
     env.log                                  # full episode log (replayable, viewer input)
 
-Every episode is reproducible from (seed, tier, version) plus the action sequence."""
+Replay the successfully recorded weeks with GoingConcernEnv.replay_log(env.log)."""
 from __future__ import annotations
 
 import json
+from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
 
 from .actions import parse_action
 from .config import FirmConfig
 from .engine import Sim
+from .firms import firm_from_seed
 from .ledger import InvariantViolation
 from .observe import d, observe, render_text
 from .version import ENGINE_VERSION
@@ -40,15 +44,24 @@ class GoingConcernEnv:
         self.log: dict = {}
         self.violation: str | None = None
 
-    def reset(self, seed: int = 0, tier: int = 1, config: FirmConfig | None = None, weeks: int | None = None) -> dict:
+    def reset(self, seed: int | None = None, tier: int = 1, config: FirmConfig | None = None,
+              weeks: int | None = None, *, firm: int | None = None) -> dict:
+        """Use the supplied config, then an explicit firm, then the seed. Default to firm 1."""
         if config is None:
-            raise ValueError("Corner Shop: pass config=load_firm(i), i in 1..10")
-        cfg = config
-        self.sim = Sim(cfg)
+            if tier != 1:
+                raise ValueError("The public firms are tier 1. Pass config= for a custom firm.")
+            if firm is None:
+                firm = 1 if seed is None else firm_from_seed(seed)
+            config = load_firm(firm)
+        if weeks is not None:
+            if type(weeks) is not int or weeks < 1:
+                raise ValueError("weeks must be a positive integer")
+            config = replace(config, weeks=weeks)
+        self.sim = Sim(config)
         self.violation = None
         self._last_errors: list[str] = []
-        self.log = {"engine_version": ENGINE_VERSION, "seed": cfg.seed, "tier": cfg.tier,
-                    "config": cfg.to_dict(), "initial": snapshot(self.sim), "steps": []}
+        self.log = {"engine_version": ENGINE_VERSION, "seed": config.seed, "tier": config.tier,
+                    "config": config.to_dict(), "initial": snapshot(self.sim), "steps": []}
         return self.observe()
 
     def observe(self) -> dict:
@@ -64,7 +77,29 @@ class GoingConcernEnv:
     def step(self, action) -> tuple[dict, bool, dict]:
         if self.done:
             raise RuntimeError("call reset() first")
-        act = parse_action(action)
+        return self._step(parse_action(action))
+
+    def replay_step(self, step: dict) -> tuple[dict, bool, dict]:
+        """Replay one successfully recorded week, using its parsed action in integer cents."""
+        if self.done:
+            raise RuntimeError("call reset() first")
+        return self._step(deepcopy(step["action"]), recorded_errors=step["errors"])
+
+    @classmethod
+    def replay_log(cls, log: dict) -> GoingConcernEnv:
+        """Replay successfully recorded weeks only. Reject a log with an unrecorded failed week."""
+        if log.get("violation") is not None:
+            raise ValueError("Cannot replay the whole log. An engine exception left a week "
+                             f"unrecorded: {log['violation']}")
+        replay = cls()
+        replay.reset(config=FirmConfig.from_dict(log["config"]))
+        for week in log["steps"]:
+            replay.replay_step(week)
+            if replay.violation is not None:
+                raise RuntimeError(f"Engine exception during replay: {replay.violation}")
+        return replay
+
+    def _step(self, act: dict, recorded_errors: list[str] | None = None) -> tuple[dict, bool, dict]:
         try:
             info = self.sim.step(act)
         except Exception as e:  # InvariantViolation, or any engine bug: stop, log, never crash the caller
@@ -76,6 +111,9 @@ class GoingConcernEnv:
             if self.record:
                 self.log["violation"] = self.violation
             return self.observe(), True, info
+        if recorded_errors is not None:
+            # The log retains diagnostics for malformed fields that parsing discarded.
+            info["errors"] = list(recorded_errors)
         self._last_errors = info["errors"]
         if self.record:
             self.log["steps"].append({
@@ -100,9 +138,8 @@ __all__ = ["GoingConcernEnv", "run_episode", "snapshot", "d"]
 
 def load_firm(i: int) -> FirmConfig:
     """One of the 100 Corner Shop firms (1..100)."""
-    import os
-    path = os.path.join(os.path.dirname(__file__), "..", "firms", f"corner_shop_{i:02d}.json")
-    return FirmConfig.from_json(open(path).read())
+    path = Path(__file__).parent.parent / "firms" / f"corner_shop_{i:02d}.json"
+    return FirmConfig.from_json(path.read_text(encoding="utf-8"))
 
 
 def run_episode(agent, firm: int, record: bool = False):

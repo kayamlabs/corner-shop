@@ -64,7 +64,8 @@ prime eval run corner-shop -m openai/gpt-5-mini -n 10 -r 3
 ### Environment arguments
 | Arg | Type | Default | Description |
 | --- | ---- | ------- | ----------- |
-| `firms` | list[int] | 1..100 | Which firms to include |
+| `firms` | list[int] | all 100 when no seed is supplied | Explicit firm IDs take precedence over `seed` |
+| `seed` | int | unset | Generate tasks for firm `seed % 100 + 1` |
 | `repeats` | int | 1 | Copies of each firm in the dataset |
 | `reward` | str | `"going_concern"` | `going_concern`, `cash` or `equity` |
 | `gc_rollouts` | int | 16 | Continuation rollouts per score |

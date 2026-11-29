@@ -18,10 +18,10 @@ import verifiers.v1 as vf
 
 from .going_concern import GoingConcernEnv as Sim
 from .going_concern import ReferenceOperator, load_firm, run_episode
+from .going_concern.firms import task_firms
 from .going_concern.prompting import SYSTEM_PROMPT, extract_action, first_prompt, next_prompt
 from .going_concern.rewards import cash_reward, equity_reward, going_concern
 
-FIRMS = list(range(1, 101))
 WIND_DOWN_WEEKS = 3  # the last weeks of the episode, where end-of-episode gaming shows up
 
 
@@ -52,7 +52,8 @@ def _count(action, key: str) -> int:
 
 
 class CornerShopConfig(vf.TasksetConfig):
-    firms: list[int] = FIRMS             # which of the 100 firms to include
+    firms: list[int] | None = None       # explicit task list takes precedence over seed
+    seed: int | None = None              # one firm when set, otherwise all 100
     repeats: int = 1                     # copies of each firm in the dataset
     reward: Literal["going_concern", "cash", "equity"] = "going_concern"
     gc_rollouts: int = 16                # continuation rollouts per score
@@ -134,8 +135,9 @@ class CornerShopEnv(vf.Env[CornerShopEnvConfig]):
 class CornerShopTaskset(vf.Taskset[CornerShopTask, CornerShopConfig]):
     def load(self) -> Iterator[CornerShopTask]:
         c = self.config
+        firms = task_firms(c.firms, c.seed)
         for r in range(c.repeats):
-            for firm in c.firms:
+            for firm in firms:
                 env = Sim(record=False)
                 env.reset(config=load_firm(firm))
                 yield CornerShopTask(

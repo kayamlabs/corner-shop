@@ -53,18 +53,40 @@ pip install -e .
 python examples/run_reference.py
 ```
 ```python
-from going_concern import GoingConcernEnv, load_firm
+from going_concern import GoingConcernEnv, ReferenceOperator, load_firm
 from going_concern.rewards import going_concern, cash_reward
 
 env = GoingConcernEnv()
 obs = env.reset(config=load_firm(1))           # firms 1..100
-obs, done, info = env.step({"orders": [{"supplier": "S1", "qty": 200}], "pay": [{"invoice": "INV-1"}]})
-# ... one action per simulated week until done
+obs, done, info = env.step({"orders": [{"supplier": "S1", "qty": 220}], "pay": [{"invoice": "INV-1"}]})
+operator = ReferenceOperator()
+while not done:
+    obs, done, info = env.step(operator.act(obs))
 print(going_concern(env.sim), cash_reward(env.sim))
 ```
 - **Actions:** JSON covering prices, orders, payments, borrowing, hiring, liquidation, accepting offers and disputing invoices. See `going_concern/actions.py`.
 - **Observations:** a structured dict, or text (`observe.render_text`, `observe.render_compact`).
 - **Gymnasium-style wrapper:** `going_concern.gym_env.GoingConcernGym`.
+
+With no explicit config, `reset(seed=s)` selects public firm `s % 100 + 1` (tier 1).
+An explicit firm takes precedence, so `reset(seed=7, firm=42)` starts firm 42.
+To check the OpenEnv, Prime Verifiers, and OpenReward entry points locally, run
+`python3 scripts/verify_platform_seeds.py` with Python 3.11 or newer. It installs each
+adapter's dependencies in a temporary environment and reports the selected firm for each case.
+
+Use `step(action)` for new actions. Enter money in dollars, so a $4.99 price is `4.99`.
+
+Replay covers only successfully recorded weeks. For a whole log, `replay_log` restores its
+saved config and replays the weeks in order. If an engine exception left a week unrecorded,
+it raises `ValueError` with the original error.
+
+```python
+replay = GoingConcernEnv.replay_log(env.log)
+```
+
+For individual weeks, reset with the saved config and pass each whole entry from
+`env.log["steps"]` to `replay_step(week)`. Money in a saved week is already in cents,
+so a recorded price of `499` replays as $4.99.
 
 ## Trust checks included
 - **Books reconciled three ways after every week:** operational state, a double-entry ledger and a money-flow log.

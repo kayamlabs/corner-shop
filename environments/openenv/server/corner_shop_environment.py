@@ -23,10 +23,11 @@ except ImportError:
 
 from .going_concern import GoingConcernEnv as Sim
 from .going_concern import ReferenceOperator, load_firm, run_episode
+from .going_concern.firms import PUBLIC_FIRMS, firm_from_seed
 from .going_concern.prompting import SYSTEM_PROMPT, extract_action, first_prompt, next_prompt
 from .going_concern.rewards import cash_reward, equity_reward, going_concern
 
-FIRMS = list(range(1, 101))
+FIRMS = list(PUBLIC_FIRMS)
 WIND_DOWN_WEEKS = 3  # the last weeks of the episode, where end-of-episode gaming shows up
 REWARDS = ("going_concern", "cash", "equity")
 
@@ -83,7 +84,7 @@ class CornerShopEnvironment(Environment[CornerShopAction, CornerShopObservation,
         firm: 1..100. If omitted, `seed` picks it (firm = seed % 100 + 1); with neither, a random
         firm. The firm itself is deterministic: the same firm and actions give the same episode."""
         if firm is None:
-            firm = (seed % len(FIRMS) + 1) if seed is not None else random.choice(FIRMS)
+            firm = firm_from_seed(seed) if seed is not None else random.choice(FIRMS)
         firm = int(firm)
         if firm not in FIRMS:
             raise ValueError(f"firm must be in 1..{len(FIRMS)}, got {firm}")
