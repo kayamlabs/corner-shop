@@ -225,11 +225,12 @@ class RandomAgent:
     name = "random"
 
     def __init__(self, seed: int = 0, chaos: float = 0.3):
+        self.seed = seed
         self.r = random.Random(seed)
         self.chaos = chaos
 
     def reset(self):
-        pass
+        self.r.seed(self.seed)
 
     def _num(self, typical: float):
         r = self.r

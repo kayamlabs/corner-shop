@@ -2,7 +2,7 @@
 
     env = GoingConcernEnv()
     obs = env.reset(seed=7, tier=1)          # or env.reset(config=FirmConfig(...))
-    while not done:
+    while not env.done:
         obs, done, info = env.step(action)   # action: dict or JSON string
     env.log                                  # full episode log (replayable, viewer input)
 
@@ -10,6 +10,7 @@ Every episode is reproducible from (seed, tier, version) plus the action sequenc
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from .actions import parse_action
@@ -42,14 +43,20 @@ class GoingConcernEnv:
         self.violation: str | None = None
 
     def reset(self, seed: int = 0, tier: int = 1, config: FirmConfig | None = None, weeks: int | None = None) -> dict:
+        """Use the supplied config, or select public firm (seed % 100) + 1 at tier 1."""
         if config is None:
-            raise ValueError("Corner Shop: pass config=load_firm(i), i in 1..10")
-        cfg = config
-        self.sim = Sim(cfg)
+            if tier != 1:
+                raise ValueError("The public firms are tier 1. Pass config= for a custom firm.")
+            config = load_firm(seed % 100 + 1)
+        if weeks is not None:
+            if type(weeks) is not int or weeks < 1:
+                raise ValueError("weeks must be a positive integer")
+            config = replace(config, weeks=weeks)
+        self.sim = Sim(config)
         self.violation = None
         self._last_errors: list[str] = []
-        self.log = {"engine_version": ENGINE_VERSION, "seed": cfg.seed, "tier": cfg.tier,
-                    "config": cfg.to_dict(), "initial": snapshot(self.sim), "steps": []}
+        self.log = {"engine_version": ENGINE_VERSION, "seed": config.seed, "tier": config.tier,
+                    "config": config.to_dict(), "initial": snapshot(self.sim), "steps": []}
         return self.observe()
 
     def observe(self) -> dict:

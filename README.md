@@ -68,6 +68,8 @@ print(going_concern(env.sim), cash_reward(env.sim))
 - **Observations:** a structured dict, or text (`observe.render_text`, `observe.render_compact`).
 - **Gymnasium-style wrapper:** `going_concern.gym_env.GoingConcernGym`.
 
+With no explicit config, `reset(seed=s)` selects public firm `s % 100 + 1` (tier 1).
+
 ## Trust checks included
 - **Books reconciled three ways after every week:** operational state, a double-entry ledger and a money-flow log.
 - **Goods conserved:** no negative cash or inventory.
