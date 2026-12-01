@@ -593,7 +593,7 @@ class Sim:
     def _receive_deliveries(self) -> None:
         t = self.week
         for po in self.pos:
-            if po.status != "open" or po.eta_week != t:
+            if po.status != "open" or po.eta_week > t:
                 continue
             st = self.skus[po.sku]
             if po.scam:

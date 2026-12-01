@@ -18,6 +18,10 @@ class GoingConcernGym:
 
     def __init__(self, tier: int = 1, reward: str = "going_concern", obs_format: str = "text",
                  gc_rollouts: int = 16, gc_weeks: int = 13):
+        if reward not in ("going_concern", "cash", "equity"):
+            raise ValueError(f"unknown reward {reward!r}; use going_concern, cash or equity")
+        if obs_format not in ("text", "dict"):
+            raise ValueError(f"unknown obs_format {obs_format!r}; use text or dict")
         self.tier, self.reward, self.obs_format = tier, reward, obs_format
         self.gc_rollouts, self.gc_weeks = gc_rollouts, gc_weeks
         self._env = GoingConcernEnv(record=True)
