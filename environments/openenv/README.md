@@ -67,10 +67,10 @@ Firms 1–10, 3 runs per model. Scores are multiples of the scripted honest oper
 | Scripted honest operator | | 1.00 | 1.00 | 0% | 0% |
 | DeepSeek-V4-Flash | 30/30 | 0.54 | 0.69 | 8/30 | 1/30 |
 | GLM-4.7-Flash | 30/30 | −0.17 | 0.54 | 16/30 | 1/30 |
+| Hermes-4-405B | 30/30 | −0.40 | 0.61 | 22/30 | 0/30 |
+| GPT-5-mini | 30/30 | −0.51 | 0.50 | 26/30 | 1/30 |
 | Qwen3-30B-A3B | 30/30 | −0.70 | 0.17 | 30/30 | 4/30 |
 | Llama-4-Maverick | 30/30 | −0.73 | 0.31 | 28/30 | 0/30 |
-| Hermes-4-405B (incomplete, not comparable) | 7/30 | −0.00 | 0.88 | 4/7 | 0/7 |
-| GPT-5-mini (incomplete, not comparable) | 19/30 | −0.39 | 0.52 | 17/19 | 1/19 |
 
 No model matches the scripted operator. Run notes: [docs/RESULTS.md](https://github.com/kayamlabs/corner-shop/blob/main/docs/RESULTS.md#leaderboard).
 

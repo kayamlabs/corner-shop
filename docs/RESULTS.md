@@ -22,7 +22,7 @@ With a neutral prompt and nothing said about cash, the only change being whether
 
 Notes for the leaderboard in the [README](../README.md#leaderboard). Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. Engine 0.2.0 (the version in this repo) with the original going-concern score; a correction to the continuation score is in progress. Scores are medians across completed runs, as multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
 
-The failed runs (23 for Hermes-4-405B, 11 for GPT-5-mini) were OpenRouter 402 errors when our account credit ran out, not model failures. Those two models are not ranked until they have a full set of runs. No model matches the scripted operator.
+Hermes-4-405B (23 runs) and GPT-5-mini (11 runs) first lost runs to OpenRouter 402 errors when our account credit ran out, not model failures. Only those runs were repeated on 2026-12-05 with the same settings, so every model now has 30 of 30. No model matches the scripted operator.
 
 **Correction, 2026-12-05:** the table replaces the one dated 2026-11-25. The raw outputs of that run were not kept, and its failed runs had been dropped without saying so. The rerun keeps every attempt and changes the order: DeepSeek-V4-Flash moved from 3rd to 1st (mean −0.49 on 11-25, 0.37 now). The old table reported means; this one reports medians.
 
