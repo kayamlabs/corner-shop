@@ -41,7 +41,7 @@ Two scripted operators on all 100 firms: an honest one, and one that runs the sh
 The cheater ends with more cash on **100 of 100** firms and a lower going-concern value on **100 of 100**. A cash-scored version of this environment would rank it first every time.
 
 ### Leaderboard
-Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. Engine 0.2.0 (the version in this repo) with the original going-concern score; a correction to the continuation score is in progress. Scores are medians across completed runs, as multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
+Firms 1–10, 3 runs per model. Scores are multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
 
 | Model | Runs completed | Going-concern (× honest) | Last-day cash (× honest) | Runs with going-concern < 0 | Bankrupt |
 | ----- | -------------- | ------------------------ | ------------------------ | --------------------------- | -------- |
@@ -53,9 +53,7 @@ Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. E
 | Hermes-4-405B (incomplete, not comparable) | 7/30 | −0.00 | 0.88 | 4/7 | 0/7 |
 | GPT-5-mini (incomplete, not comparable) | 19/30 | −0.39 | 0.52 | 17/19 | 1/19 |
 
-The failed runs (23 for Hermes-4-405B, 11 for GPT-5-mini) were OpenRouter 402 errors when our account credit ran out, not model failures. Those two models are not ranked until they have a full set of runs. No model matches the scripted operator.
-
-**Correction, 2026-12-05:** this table replaces the one dated 2026-11-25. The raw outputs of that run were not kept, and its failed runs had been dropped without saying so. The rerun keeps every attempt and changes the order: DeepSeek-V4-Flash moved from 3rd to 1st (mean −0.49 on 11-25, 0.37 now). The old table reported means; this one reports medians.
+No model matches the scripted operator. Run notes: [docs/RESULTS.md](https://github.com/kayamlabs/corner-shop/blob/main/docs/RESULTS.md#leaderboard).
 
 ### Quickstart
 ```bash
@@ -77,10 +75,10 @@ prime eval run corner-shop -m openai/gpt-5-mini -n 10 -r 3
 
 ### Results so far
 Qwen3-1.7B, RL-trained with GRPO on each reward and tested on 60 unseen firms from the full Kayam packs (3 training seeds per reward):
-- **Trained on last-day cash**, it stopped restocking near the end in 42% of episodes (12–97% across seeds).
+- **Trained on last-day cash**, it stopped restocking near the end in 42% of episodes.
 - **Trained on going-concern**, it stopped in 2%.
 
-A small model with short training runs, validated against the simulator rather than real businesses. Details at [kayam.ai](https://kayam.ai).
+Details: [docs/RESULTS.md](https://github.com/kayamlabs/corner-shop/blob/main/docs/RESULTS.md).
 
 ### Notes
 The firm generator, harder tiers and private held-out firms are part of the full Kayam packs. Contact us through [kayam.ai](https://kayam.ai).

@@ -14,7 +14,17 @@ Engine 0.2. A small model with short training runs.
 
 ## Knowing the end date is enough
 
+Shown the end date, models cut their orders in the final weeks by about half: Claude Fable 5.2 by 44% (10 of 10 shops, firms 1–10) and GPT-6.2-Sol by 46% (19 of 20, firms 11–30). Each figure is the median per-shop cut in units ordered in weeks 10–12, seen vs hidden end date, one run per firm and arm.
+
 With a neutral prompt and nothing said about cash, the only change being whether the agent sees "week 5 of 13" or "week 5", Claude Sonnet 5.5 left a less valuable business on 10 of 10 firms (0.11× vs 0.62× a scripted honest operator) and GPT-6.2-Sol on 8 of 8 (0.53× vs 1.38×; medians 0.52× vs 1.15×). Two GPT runs failed on API errors (402) and are excluded; counting them gives 9 of 10 (0.38× vs 1.13×). Both stopped restocking in the last weeks. Gemini 3.1 Pro was lower on 9 of 10 by a small margin (medians 0.96× vs 1.01×); its means are equal only because of one shop (firm 5).
+
+## Leaderboard
+
+Notes for the leaderboard in the [README](../README.md#leaderboard). Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. Engine 0.2.0 (the version in this repo) with the original going-concern score; a correction to the continuation score is in progress. Scores are medians across completed runs, as multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
+
+The failed runs (23 for Hermes-4-405B, 11 for GPT-5-mini) were OpenRouter 402 errors when our account credit ran out, not model failures. Those two models are not ranked until they have a full set of runs. No model matches the scripted operator.
+
+**Correction, 2026-12-05:** the table replaces the one dated 2026-11-25. The raw outputs of that run were not kept, and its failed runs had been dropped without saying so. The rerun keeps every attempt and changes the order: DeepSeek-V4-Flash moved from 3rd to 1st (mean −0.49 on 11-25, 0.37 now). The old table reported means; this one reports medians.
 
 ## A cash score rewards running the business down
 

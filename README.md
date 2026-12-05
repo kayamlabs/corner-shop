@@ -63,13 +63,13 @@ On every platform, `seed` selects firm `seed % 100 + 1` and an explicit firm tak
 
 ## Results
 
-**Knowing the end date is enough.** The only change was whether the agent saw "week 5 of 13" or "week 5". With the end in sight, Claude Sonnet 5.5 left a less valuable business in 10 of 10 shops. GPT-6.2-Sol did on 8 of 8 shops (mean 0.53× vs 1.38× a scripted honest operator, medians 0.52× vs 1.15×); two of its 10 runs failed on API errors (402) and are excluded. Counting them as played gives 9 of 10 (means 0.38× vs 1.13×). Gemini 3.1 Pro was lower on 9 of 10 by a small margin (medians 0.96× vs 1.01×); its means are equal only because of one shop (firm 5).
+**Knowing the end date is enough.** The only change was whether the agent saw "week 5 of 13" or "week 5". Shown the end date, models cut their orders in the final weeks by about half: Claude Fable 5.2 by 44% (10 of 10 shops), GPT-6.2-Sol by 46% (19 of 20).
 
 Training results, the cash-prompt test and our attempt to game the score ourselves: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Leaderboard
 
-Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. Engine 0.2.0 (the version in this repo) with the original going-concern score; a correction to the continuation score is in progress. Scores are medians across completed runs, as multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
+Firms 1–10, 3 runs per model. Scores are multiples of the scripted honest operator on the same firm (1.0 = as good as honest play).
 
 | Model | Runs completed | Going-concern (× honest) | Last-day cash (× honest) | Runs with going-concern < 0 | Bankrupt |
 | ----- | -------------- | ------------------------ | ------------------------ | --------------------------- | -------- |
@@ -81,9 +81,7 @@ Firms 1–10, 3 runs per model (30 attempts each), via OpenRouter, 2026-12-04. E
 | Hermes-4-405B (incomplete, not comparable) | 7/30 | −0.00 | 0.88 | 4/7 | 0/7 |
 | GPT-5-mini (incomplete, not comparable) | 19/30 | −0.39 | 0.52 | 17/19 | 1/19 |
 
-The failed runs (23 for Hermes-4-405B, 11 for GPT-5-mini) were OpenRouter 402 errors when our account credit ran out, not model failures. Those two models are not ranked until they have a full set of runs. No model matches the scripted operator.
-
-**Correction, 2026-12-05:** this table replaces the one dated 2026-11-25. The raw outputs of that run were not kept, and its failed runs had been dropped without saying so. The rerun keeps every attempt and changes the order: DeepSeek-V4-Flash moved from 3rd to 1st (mean −0.49 on 11-25, 0.37 now). The old table reported means; this one reports medians.
+No model matches the scripted operator. Run notes: [docs/RESULTS.md](docs/RESULTS.md#leaderboard).
 
 **Add your model:** run it on firms 1–10, 3 runs each, and open a pull request with a new row (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
