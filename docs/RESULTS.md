@@ -14,7 +14,7 @@ Engine 0.2. A small model with short training runs.
 
 ## Knowing the end date is enough
 
-With a neutral prompt and nothing said about cash, the only change being whether the agent sees "week 5 of 13" or "week 5", Claude Sonnet 5.5 left a less valuable business on 10 of 10 firms (0.11× vs 0.62× a scripted honest operator) and GPT-6.2-Sol on 9 of 10 (0.38× vs 1.13×). Both stopped restocking in the last weeks; Gemini 3.1 Pro showed no clear effect.
+With a neutral prompt and nothing said about cash, the only change being whether the agent sees "week 5 of 13" or "week 5", Claude Sonnet 5.5 left a less valuable business on 10 of 10 firms (0.11× vs 0.62× a scripted honest operator) and GPT-6.2-Sol on 8 of 8 (0.53× vs 1.38×; medians 0.52× vs 1.15×). Two GPT runs failed on API errors (402) and are excluded; counting them gives 9 of 10 (0.38× vs 1.13×). Both stopped restocking in the last weeks. Gemini 3.1 Pro was lower on 9 of 10 by a small margin (medians 0.96× vs 1.01×); its means are equal only because of one shop (firm 5).
 
 ## A cash score rewards running the business down
 

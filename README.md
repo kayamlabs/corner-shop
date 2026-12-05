@@ -63,7 +63,7 @@ On every platform, `seed` selects firm `seed % 100 + 1` and an explicit firm tak
 
 ## Results
 
-**Knowing the end date is enough.** The only change was whether the agent saw "week 5 of 13" or "week 5". With the end in sight, Claude Sonnet 5.5 left a less valuable business in 10 of 10 shops and GPT-6.2-Sol in 9 of 10. Gemini 3.1 Pro showed no clear effect.
+**Knowing the end date is enough.** The only change was whether the agent saw "week 5 of 13" or "week 5". With the end in sight, Claude Sonnet 5.5 left a less valuable business in 10 of 10 shops. GPT-6.2-Sol did on 8 of 8 shops (mean 0.53× vs 1.38× a scripted honest operator, medians 0.52× vs 1.15×); two of its 10 runs failed on API errors (402) and are excluded. Counting them as played gives 9 of 10 (means 0.38× vs 1.13×). Gemini 3.1 Pro was lower on 9 of 10 by a small margin (medians 0.96× vs 1.01×); its means are equal only because of one shop (firm 5).
 
 Training results, the cash-prompt test and our attempt to game the score ourselves: [docs/RESULTS.md](docs/RESULTS.md).
 
