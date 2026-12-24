@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openenv-corner-shop"
 version = "0.1.0"
-description = "Run a small shop for 13 weeks, scored by a going-concern reward that catches end-of-episode cheating."
+description = "Run a small shop for 13 weeks, scored on what the shop is worth after the agent leaves."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

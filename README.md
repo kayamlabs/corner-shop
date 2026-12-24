@@ -7,11 +7,13 @@
 [![Harbor](https://img.shields.io/badge/Harbor-kayam%2Fcorner--shop-black)](https://hub.harborframework.com/datasets/kayam/corner-shop)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-KayamAI%2Fcorner--shop-yellow)](https://huggingface.co/datasets/KayamAI/corner-shop)
 
-**100 small-business environments where an AI agent runs a shop for 13 simulated weeks, scored by a going-concern reward that resists end-of-episode cheating.** By [Kayam](https://kayam.ai).
+**100 small-business environments where an AI agent runs a shop for 13 simulated weeks, scored by a going-concern reward: what the shop is worth after the agent leaves.** By [Kayam](https://kayam.ai).
+
+**Known limitation, engine 0.2.** An honest operator that only skips orders arriving after the end typically loses about 22% of its score. One that never pays a supplier invoice loses only about 7%. Read `overdue_invoices_at_end` beside the score. A corrected score is in progress.
 
 Most business simulations score cash on the last day, and agents learn to game it. The going-concern reward **fires the agent, keeps the shop running with scripted operators, and values what's left**.
 
-▶ **[Watch the live demo](https://kayam.ai/demo/):** the same model runs the same shop twice. Both finish with about $10K in cash; the one that could see the end leaves a business worth $2,443 instead of $9,410.
+▶ **[Watch the live demo](https://kayam.ai/demo/):** the same small model, trained two ways, runs the same shop.
 
 ![Held-out result](docs/heldout_result.png)
 
@@ -81,7 +83,7 @@ Firms 1–10, 3 runs per model. Scores are multiples of the scripted honest oper
 | Qwen3-30B-A3B | 30/30 | −0.70 | 0.17 | 30/30 | 4/30 |
 | Llama-4-Maverick | 30/30 | −0.73 | 0.31 | 28/30 | 0/30 |
 
-No model matches the scripted operator. Run notes: [docs/RESULTS.md](docs/RESULTS.md#leaderboard).
+None of these six models matches the scripted operator, which is a simple baseline. Run notes: [docs/RESULTS.md](docs/RESULTS.md#leaderboard).
 
 **Add your model:** run it on firms 1–10, 3 runs each, and open a pull request with a new row (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
