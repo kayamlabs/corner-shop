@@ -154,7 +154,8 @@ class CornerShopEnvironment(Environment[CornerShopAction, CornerShopObservation,
             "weeks_unattended": float(self._unattended),
             "weeks_with_action_errors": float(self._bad_actions),
             "liquidated_units": float(sum(s.liquidated for s in sim.skus.values())),
-            "overdue_invoices_at_end": float(sum(i.overdue_weeks(sim.week) > 0 for i in sim.invoices)),
+            # past due: due in a week already played (an invoice due in the first unplayed week is not late yet)
+            "overdue_invoices_at_end": float(sum(i.due_week < sim.week for i in sim.invoices)),
         })
         info = {"firm": cfg["firm"], "reward": kind, "normalize": cfg["normalize"],
                 "honest_baseline": base, "bankrupt_reason": sim.bankrupt_reason,

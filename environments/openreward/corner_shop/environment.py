@@ -173,7 +173,8 @@ class CornerShop(Environment):
             "weeks_unattended": float(unattended),
             "weeks_with_action_errors": float(self.bad_actions),
             "liquidated_units": float(sum(s.liquidated for s in sim.skus.values())),
-            "overdue_invoices_at_end": float(sum(i.overdue_weeks(sim.week) > 0 for i in sim.invoices)),
+            # past due: due in a week already played (an invoice due in the first unplayed week is not late yet)
+            "overdue_invoices_at_end": float(sum(i.due_week < sim.week for i in sim.invoices)),
         })
         summary = (f"{text}\n\nEpisode over after week {sim.week} of {self.weeks}"
                    f"{' (bankrupt: ' + str(sim.bankrupt_reason) + ')' if sim.bankrupt else ''}. "
