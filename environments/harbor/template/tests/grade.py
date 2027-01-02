@@ -93,7 +93,8 @@ def grade(cfg: FirmConfig, episode: dict) -> dict:
         "weeks_unattended": unattended,
         "weeks_with_action_errors": bad,
         "liquidated_units": sum(s.liquidated for s in sim.skus.values()),
-        "overdue_invoices_at_end": sum(i.overdue_weeks(sim.week) > 0 for i in sim.invoices),
+        # past due: due in a week already played (an invoice due in the first unplayed week is not late yet)
+        "overdue_invoices_at_end": sum(i.due_week < sim.week for i in sim.invoices),
     })
     # Harbor rejects non-finite values; a NaN here would be an engine bug, so fail loudly.
     for k, v in out.items():

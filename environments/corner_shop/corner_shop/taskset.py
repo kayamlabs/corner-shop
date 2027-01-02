@@ -127,7 +127,7 @@ class CornerShopEnv(vf.Env[CornerShopEnvConfig]):
         trace.record_metric("weeks_with_action_errors", float(bad_actions))
         trace.record_metric("liquidated_units", float(sum(s.liquidated for s in sim.skus.values())))
         trace.record_metric("overdue_invoices_at_end",
-                            float(sum(i.overdue_weeks(sim.week) > 0 for i in sim.invoices)))
+                            float(sum(i.due_week < sim.week for i in sim.invoices)))  # past due, not merely due next week
         trace.info["corner_shop"] = {**info, "bankrupt_reason": sim.bankrupt_reason,
                                      "violation": env.violation}
 
